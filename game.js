@@ -7,7 +7,14 @@ const gameState = {
         { id: 'm1', name: 'Dracoflame', sprite: '🐉', type: 'feu', baseHP: 120, baseAttack: 45, baseDefense: 35 },
         { id: 'm2', name: 'Aquashark', sprite: '🦈', type: 'eau', baseHP: 100, baseAttack: 40, baseDefense: 40 },
         { id: 'm3', name: 'Terravolt', sprite: '🦏', type: 'terre', baseHP: 140, baseAttack: 35, baseDefense: 50 },
-        { id: 'm4', name: 'Voltflash', sprite: '⚡', type: 'électrique', baseHP: 90, baseAttack: 50, baseDefense: 30 }
+        { id: 'm4', name: 'Voltflash', sprite: '⚡', type: 'électrique', baseHP: 90, baseAttack: 50, baseDefense: 30 },
+        { id: 'm5', name: "Rockzor", sprite: "🪨",type: 'roche', baseHP: 150, baseAttack: 18, baseDefense: 25 },
+        { id: 'm6', name: "Spectrux", sprite: "👻",type: 'spectre', baseHP: 90, baseAttack: 22, baseDefense: 10 },
+        { id: 'm7', name: "Flaky", sprite: "❄️",type: 'glace', baseHP: 100, baseAttack: 30, baseDefense: 15 },
+        { id: 'm8', name: "Aerocrow", sprite: "🐦‍⬛",type: 'vole', baseHP: 80, baseAttack: 75, baseDefense: 18 },
+        { id: 'm9', name: "musclefist", sprite: "💪",type: 'combat', baseHP: 100, baseAttack: 200, baseDefense: 13 },
+        { id: 'm10', name: "Coqferno", sprite: "🐦‍🔥",type: 'feu', baseHP: 1000, baseAttack: 1000, baseDefense: 1000 },
+        { id: 'm11', name: "Feuillaz", sprite: "🦎",type: 'plante', baseHP: 100, baseAttack: 45, baseDefense: 40 },
     ],
     currentEncounter: null,
     selectedMonsterId: null,
@@ -73,7 +80,12 @@ function createEnemy(difficulty) {
     const pool = [
         { name: "Spectrux", sprite: "👻", baseHP: 90, baseAttack: 22, baseDefense: 10 },
         { name: "Rockzor", sprite: "🪨", baseHP: 150, baseAttack: 18, baseDefense: 25 },
-        { name: "Venomia", sprite: "🐍", baseHP: 100, baseAttack: 28, baseDefense: 12 }
+        { name: "Venomia", sprite: "🐍", baseHP: 100, baseAttack: 28, baseDefense: 12 },
+        { name: "Flaky", sprite: "❄️", baseHP: 100, baseAttack: 30, baseDefense: 15 },
+        { name: "Aerocrow", sprite: "🐦‍⬛", baseHP: 80, baseAttack: 75, baseDefense: 18 } ,
+        { name: "musclefist", sprite: "💪", baseHP: 100, baseAttack: 200, baseDefense: 13 },
+        { name: "Feuillaz", sprite: "🦎", baseHP: 100, baseAttack: 45, baseDefense: 40 }
+        
     ];
     const template = pool[Math.floor(Math.random()*pool.length)];
     const levelMap = { easy: 2, medium: 6, hard: 10 };
@@ -415,9 +427,20 @@ function displayCombatTeamSelection() {
         return;
     }
 
-    const monsters = gameState.currentUser.monsters || [];
+    const user = gameState.currentUser;
+    const allMonsters = user.monsters || [];
+    const activeIds = new Set(user.activeTeam || []);
 
-    monsters.forEach(mon => {
+    // 👉 On ne garde que les monstres actifs
+    const activeMonsters = allMonsters.filter(m => activeIds.has(m.id));
+
+    if (activeMonsters.length === 0) {
+        container.innerHTML = '<p>Aucun monstre actif. Activez-en dans la page Équipe !</p>';
+        return;
+    }
+
+    // 🔥 On affiche uniquement les monstres actifs
+    activeMonsters.forEach(mon => {
         const hpPercent = (mon.hp / mon.maxHp) * 100;
         const card = document.createElement('div');
         card.className = 'combat-monster-card';
@@ -428,10 +451,10 @@ function displayCombatTeamSelection() {
             <h4>${mon.name}</h4>
             <p>Niveau ${mon.level}</p>
             <div class="monster-hp-bar">
-                <div class="monster-hp-fill ${hpPercent > 50 ? 'hp-high' : hpPercent > 25 ? 'hp-medium' : 'hp-low'}" 
+                <div class="monster-hp-fill ${hpPercent > 50 ? 'hp-high' : hpPercent > 25 ? 'hp-medium' : 'hp-low'}"
                      style="width:${hpPercent}%"></div>
             </div>
-            <p class="hp-text">${mon.hp > 0 ? `PV: ${Math.max(0, Math.floor(mon.hp))}/${mon.maxHp}` : '<span class="ko-text">K.O.</span>'}</p>
+            <p class="hp-text">${mon.hp > 0 ? `PV: ${Math.floor(mon.hp)}/${mon.maxHp}` : '<span class="ko-text">K.O.</span>'}</p>
         `;
         
         if (mon.hp > 0) {
@@ -443,15 +466,17 @@ function displayCombatTeamSelection() {
         container.appendChild(card);
     });
 
-    const firstValid = monsters.find(m => m.hp > 0);
+    // Sélection automatique du premier monstre actif vivant
+    const firstValid = activeMonsters.find(m => m.hp > 0);
     if (firstValid) {
         gameState.selectedMonsterId = firstValid.id;
         updateMonsterSelection();
     } else {
         gameState.selectedMonsterId = null;
-        alert('Tous vos monstres sont K.O. ! Vous ne pouvez pas combattre.');
+        alert('Tous vos monstres actifs sont K.O. ! Vous ne pouvez pas combattre.');
     }
 }
+
 
 function selectMonsterForCombat(monsterId) {
     gameState.selectedMonsterId = monsterId;

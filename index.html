@@ -188,6 +188,38 @@
                                 <!-- Les monstres de l'équipe seront ajoutés ici -->
                             </div>
                         </div>
+                        <!-- ======== SECTION ÉQUIPE ======== -->
+                         <section id="team-page" class="page active">
+                             <h2>Mon Équipe</h2>
+                             <div class="team-container">
+                                <div id="active-team" class="monster-grid">
+                                    <!-- Cartes des monstres actifs (remplies dynamiquement par JS) -->
+                                    <div class="monster-card">
+                                        <div class="monster-sprite">🐉</div>
+                                        <h3>Dracoflame</h3>
+                                        <p>Niveau 3</p>
+                                        <p>PV: 120 / 120</p>
+                                        <p>Attaque: 45</p>
+                                        <p>Défense: 35</p>
+                                        <!-- 💥 Barre d'XP -->
+                                         <div class="xp-container">
+                                             <div class="xp-bar" id="xpBar"></div>
+                                            </div>
+                                            <span id="xpText">0 / 100 XP</span>
+                                            <div class="monster-actions">
+                                                <button class="btn-deactivate">Retirer</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <h3>Monstres en Réserve</h3>
+                                    <div id="reserve-monsters" class="monster-grid">
+                                         <!-- Cartes des monstres de réserve -->
+                                        </div>
+                                    </div>
+                                </section>
+
+
+            
 
                         <!-- Sélection de l'adversaire -->
                         <div class="opponent-selection">
